@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - POS System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 fw-bold">
+        <i class="fas fa-chart-line me-2 text-primary"></i>Reports & Analytics
+    </h1>
+    <div class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-download me-1"></i>Export
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#" onclick="exportToPDF()">
+                <i class="fas fa-file-pdf me-2"></i>PDF Report
+            </a></li>
+            <li><a class="dropdown-item" href="#" onclick="exportToExcel()">
+                <i class="fas fa-file-excel me-2"></i>Excel Report
+            </a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-day fa-3x mb-3"></i>
+                <h3>{{ daily_sales|length }}</h3>
+                <p class="mb-0">Days with Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign fa-3x mb-3"></i>
+                <h3>${{ "%.0f"|format(daily_sales|sum(attribute='revenue') if daily_sales else 0) }}</h3>
+                <p class="mb-0">Total Revenue (7 days)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-bag fa-3x mb-3"></i>
+                <h3>{{ daily_sales|sum(attribute='transactions') if daily_sales else 0 }}</h3>
+                <p class="mb-0">Total Transactions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                <h3>${{ "%.0f"|format((daily_sales|sum(attribute='revenue') / (daily_sales|sum(attribute='transactions') or 1)) if daily_sales else 0) }}</h3>
+                <p class="mb-0">Avg. Transaction</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Daily Sales Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Daily Sales Trend (Last 7 Days)
+                    </h5>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" onclick="showSalesChart('revenue')">Revenue</button>
+                        <button class="btn btn-outline-primary" onclick="showSalesChart('transactions')">Transactions</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if daily_sales %}
+                <canvas id="salesChart" width="400" height="200"></canvas>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Sales Data</h5>
+                    <p class="text-muted">Sales data will appear here once transactions are made</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Products -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy me-2 text-warning"></i>
+                    Top Products (30 Days)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_products %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product</th>
+                                <th class="text-end">Sold</th>
+                                <th class="text-end">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in top_products[:5] %}
+                            <tr>
+                                <td class="text-center">
+                                    {% if loop.index == 1 %}
+                                    <i class="fas fa-crown text-warning"></i>
+                                    {% elif loop.index == 2 %}
+                                    <i class="fas fa-medal text-secondary"></i>
+                                    {% elif loop.index == 3 %}
+                                    <i class="fas fa-award text-warning"></i>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">{{ loop.index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ product.name[:20] }}{% if product.name|length > 20 %}...{% endif %}</div>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary">{{ product.total_sold }}</span>
+                                </td>
+                                <td class="text-end fw-bold text-success">
+                                    ${{ "%.0f"|format(product.revenue) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-box fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No Product Sales</h6>
+                    <p class="text-muted mb-0">Product performance will show here after sales</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Reports -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2 text-info"></i>
+                    Daily Sales Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if daily_sales %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-center">Transactions</th>
+                                <th class="text-end">Revenue</th>
+                                <th class="text-end">Avg/Sale</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in daily_sales %}
+                            <tr>
+                                <td class="fw-semibold">
+                                    {{ sale.date.strftime('%a, %b %d') }}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info">{{ sale.transactions }}</span>
+                                </td>
+                                <td class="text-end text-success fw-bold">
+                                    ${{ "%.2f"|format(sale.revenue) }}
+                                </td>
+                                <td class="text-end text-muted">
+                                    ${{ "%.2f"|format(sale.revenue / sale.transactions) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-center">{{ daily_sales|sum(attribute='transactions') }}</td>
+                                <td class="text-end text-success">
+                                    ${{ "%.2f"|format(daily_sales|sum(attribute='revenue')) }}
+                                </td>
+                                <td class="text-end">
+                                    ${{ "%.2f"|format(daily_sales|sum(attribute='revenue') / (daily_sales|sum(attribute='transactions') or 1)) }}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No Daily Sales Data</h6>
+                    <p class="text-muted mb-0">Start making sales to see daily breakdowns</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-star me-2 text-success"></i>
+                    All Top Products
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_products %}
+                <div style="max-height: 400px; overflow-y: auto;">
+                    {% for product in top_products %}
+                    <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ product.name }}</div>
+                            <small class="text-muted">{{ product.total_sold }} units sold</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-success">
+                                ${{ "%.2f"|format(product.revenue) }}
+                            </div>
+                            <div class="progress" style="width: 80px; height: 4px;">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ (product.revenue / (top_products[0].revenue if top_products else 1) * 100) }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No Product Data</h6>
+                    <p class="text-muted mb-0">Product rankings will appear after sales</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+// Sales data for charts
+const salesData = {
+    labels: {{ daily_sales | map(attribute='date') | map('strftime', '%m/%d') | list | tojson }},
+    revenue: {{ daily_sales | map(attribute='revenue') | list | tojson }},
+    transactions: {{ daily_sales | map(attribute='transactions') | list | tojson }}
+};
+
+
+let salesChart;
+
+function initChart() {
+    const ctx = document.getElementById('salesChart');
+    if (!ctx || salesData.labels.length === 0) return;
+    
+    salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: salesData.labels,
+            datasets: [{
+                label: 'Revenue ($)',
+                data: salesData.revenue,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toFixed(0);
+                        }
+                    }
+                }
+            },
+            elements: {
+                point: {
+                    radius: 6,
+                    hoverRadius: 8
+                }
+            }
+        }
+    });
+}
+
+function showSalesChart(type) {
+    if (!salesChart) return;
+    
+    // Update button states
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Update chart data
+    if (type === 'revenue') {
+        salesChart.data.datasets[0] = {
+            label: 'Revenue ($)',
+            data: salesData.revenue,
+            borderColor: '#28a745',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+        };
+        salesChart.options.scales.y.ticks.callback = function(value) {
+            return '$' + value.toFixed(0);
+        };
+    } else {
+        salesChart.data.datasets[0] = {
+            label: 'Transactions',
+            data: salesData.transactions,
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+        };
+        salesChart.options.scales.y.ticks.callback = function(value) {
+            return value.toFixed(0);
+        };
+    }
+    
+    salesChart.update();
+}
+
+// Export functions
+function exportToPDF() {
+    // Placeholder for PDF export functionality
+    alert('PDF export feature coming soon!');
+}
+
+function exportToExcel() {
+    // Placeholder for Excel export functionality
+    alert('Excel export feature coming soon!');
+}
+
+// Initialize chart when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initChart();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product - POS System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="d-flex align-items-center mb-4">
+            <a href="{{ url_for('products') }}" class="btn btn-outline-secondary me-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="h2 fw-bold mb-0">
+                <i class="fas fa-plus-circle me-2 text-success"></i>Add New Product
+            </h1>
+        </div>
+        
+        <!-- Form Card -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-gradient" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-box me-2"></i>Product Information
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="addProductForm">
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-8">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-tag me-1 text-primary"></i>
+                                    Product Name *
+                                </label>
+                                <input type="text" name="name" class="form-control form-control-lg" 
+                                       placeholder="e.g. Coca Cola 330ml" required>
+                                <div class="form-text">Enter a descriptive product name</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-barcode me-1 text-secondary"></i>
+                                    Barcode
+                                </label>
+                                <input type="text" name="barcode" class="form-control form-control-lg" 
+                                       placeholder="123456789012">
+                                <div class="form-text">Optional barcode for scanning</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pricing Information -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-dollar-sign me-1 text-success"></i>
+                                    Selling Price *
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" name="price" class="form-control" 
+                                           step="0.01" min="0" placeholder="0.00" required>
+                                </div>
+                                <div class="form-text">Price customers pay</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-receipt me-1 text-warning"></i>
+                                    Cost Price
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" name="cost_price" class="form-control" 
+                                           step="0.01" min="0" placeholder="0.00">
+                                </div>
+                                <div class="form-text">Your purchase cost</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-percentage me-1 text-info"></i>
+                                    Profit Margin
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <input type="text" id="profitMargin" class="form-control" readonly placeholder="0%">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">Calculated automatically</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Inventory Information -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-cubes me-1 text-primary"></i>
+                                    Initial Stock Quantity
+                                </label>
+                                <input type="number" name="stock_quantity" class="form-control form-control-lg" 
+                                       min="0" placeholder="0" value="0">
+                                <div class="form-text">Starting inventory amount</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-exclamation-triangle me-1 text-danger"></i>
+                                    Minimum Stock Level
+                                </label>
+                                <input type="number" name="min_stock_level" class="form-control form-control-lg" 
+                                       min="0" placeholder="10" value="10">
+                                <div class="form-text">Alert when stock falls below this</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Category and Description -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-tags me-1 text-info"></i>
+                                    Category
+                                </label>
+                                <select name="category" class="form-select form-select-lg">
+                                    <option value="">Select Category</option>
+                                    <option value="Beverages">🥤 Beverages</option>
+                                    <option value="Bakery">🥖 Bakery</option>
+                                    <option value="Dairy">🥛 Dairy</option>
+                                    <option value="Snacks">🍿 Snacks</option>
+                                    <option value="Fresh Produce">🥕 Fresh Produce</option>
+                                    <option value="Frozen Foods">🧊 Frozen Foods</option>
+                                    <option value="Personal Care">🧴 Personal Care</option>
+                                    <option value="Household">🏠 Household</option>
+                                    <option value="Other">📦 Other</option>
+                                </select>
+                                <div class="form-text">Product category for organization</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-align-left me-1 text-secondary"></i>
+                                    Description
+                                </label>
+                                <textarea name="description" class="form-control" rows="3" 
+                                          placeholder="Additional product details..."></textarea>
+                                <div class="form-text">Optional product description</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-end gap-2 mt-4 pt-4 border-top">
+                                <a href="{{ url_for('products') }}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="reset" class="btn btn-outline-warning btn-lg">
+                                    <i class="fas fa-undo me-2"></i>Reset
+                                </button>
+                                <button type="submit" class="btn btn-pos btn-lg">
+                                    <i class="fas fa-save me-2"></i>Add Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Quick Tips Card -->
+        <div class="card mt-4 bg-light border-0">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">
+                    <i class="fas fa-lightbulb me-2 text-warning"></i>Quick Tips
+                </h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Use descriptive names for easy searching
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Set realistic minimum stock levels
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Include cost price for profit tracking
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Categories help organize your inventory
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Calculate profit margin automatically
+function calculateProfitMargin() {
+    const sellingPrice = parseFloat(document.querySelector('input[name="price"]').value) || 0;
+    const costPrice = parseFloat(document.querySelector('input[name="cost_price"]').value) || 0;
+    
+    if (costPrice > 0 && sellingPrice > 0) {
+        const margin = ((sellingPrice - costPrice) / costPrice * 100).toFixed(2);
+        document.getElementById('profitMargin').value = margin;
+        
+        // Color code the margin
+        const marginInput = document.getElementById('profitMargin');
+        if (margin < 20) {
+            marginInput.className = 'form-control text-danger fw-bold';
+        } else if (margin < 40) {
+            marginInput.className = 'form-control text-warning fw-bold';
+        } else {
+            marginInput.className = 'form-control text-success fw-bold';
+        }
+    } else {
+        document.getElementById('profitMargin').value = '';
+        document.getElementById('profitMargin').className = 'form-control';
+    }
+}
+
+// Add event listeners for price inputs
+document.querySelector('input[name="price"]').addEventListener('input', calculateProfitMargin);
+document.querySelector('input[name="cost_price"]').addEventListener('input', calculateProfitMargin);
+
+// Form validation and submission
+document.getElementById('addProductForm').addEventListener('submit', function(e) {
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding Product...';
+    submitBtn.disabled = true;
+    
+    // Re-enable button after a delay if form doesn't submit (validation errors)
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 3000);
+});
+
+// Auto-generate barcode suggestion
+document.querySelector('input[name="name"]').addEventListener('blur', function(e) {
+    const barcodeInput = document.querySelector('input[name="barcode"]');
+    
+    if (!barcodeInput.value && e.target.value) {
+        // Generate simple barcode based on product name (for demo purposes)
+        const timestamp = Date.now().toString().slice(-8);
+        const nameHash = e.target.value.replace(/\s+/g, '').slice(0, 4).toLowerCase();
+        const suggestedBarcode = '2' + timestamp; // Starting with 2 for internal products
+        
+        barcodeInput.placeholder = `Suggested: ${suggestedBarcode}`;
+    }
+});
+
+// Reset form functionality
+document.querySelector('button[type="reset"]').addEventListener('click', function(e) {
+    if (!confirm('Are you sure you want to reset all fields?')) {
+        e.preventDefault();
+    } else {
+        // Clear profit margin calculation
+        document.getElementById('profitMargin').value = '';
+        document.getElementById('profitMargin').className = 'form-control';
+    }
+});
+
+// Auto-focus first input
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelector('input[name="name"]').focus();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl+S to save
+    if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        document.getElementById('addProductForm').dispatchEvent(new Event('submit'));
+    }
+    
+    // Escape to cancel
+    if (e.key === 'Escape') {
+        if (confirm('Are you sure you want to cancel? Any unsaved changes will be lost.')) {
+            window.location.href = "{{ url_for('products') }}";
+        }
+    }
+});
+
+// Show unsaved changes warning
+let formChanged = false;
+const formInputs = document.querySelectorAll('#addProductForm input, #addProductForm select, #addProductForm textarea');
+
+formInputs.forEach(input => {
+    input.addEventListener('change', () => {
+        formChanged = true;
+    });
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (formChanged) {
+        const message = 'You have unsaved changes. Are you sure you want to leave?';
+        e.returnValue = message;
+        return message;
+    }
+});
+
+// Clear the flag when form is submitted
+document.getElementById('addProductForm').addEventListener('submit', function() {
+    formChanged = false;
+});
+</script>
+{% endblock %}

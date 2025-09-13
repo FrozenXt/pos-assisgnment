@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Products</h2>
+
+<!-- Cart Summary -->
+<h3>Cart</h3>
+{% if session.cart %}
+<ul>
+    {% for pid, qty in session.cart.items() %}
+    {% set product = products|selectattr('id', 'equalto', pid|int)|first %}
+    <li>{{ product.name }} - Quantity: {{ qty }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>Cart is empty</p>
+{% endif %}
+
+<!-- Products Display -->
+<div class="row">
+    {% for product in products %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p>Price: {{ product.price }}</p>
+                <p>Stock: {{ product.stock }}</p>
+
+                <form action="{{ url_for('add_to_cart') }}" method="POST">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                    <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<a href="{{ url_for('checkout') }}" class="btn btn-success">Go to Checkout</a>
+{% endblock %}

@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Products - POS System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 fw-bold">
+        <i class="fas fa-boxes me-2 text-info"></i>Product Management
+    </h1>
+    {% if session.role == 'admin' %}
+    <a href="{{ url_for('add_product') }}" class="btn btn-pos">
+        <i class="fas fa-plus me-2"></i>Add New Product
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="searchProducts" class="form-control" 
+                           placeholder="Search products by name or barcode...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="categoryFilter" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Fresh Produce">Fresh Produce</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="stockFilter" class="form-select">
+                    <option value="">All Stock Levels</option>
+                    <option value="low">Low Stock Only</option>
+                    <option value="good">Good Stock</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Products List
+            </h5>
+            <span class="badge bg-primary">{{ products|length }} Products</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="productsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3">
+                            <i class="fas fa-box me-1"></i>Product Details
+                        </th>
+                        <th class="py-3 text-center">
+                            <i class="fas fa-barcode me-1"></i>Barcode
+                        </th>
+                        <th class="py-3 text-center">
+                            <i class="fas fa-dollar-sign me-1"></i>Pricing
+                        </th>
+                        <th class="py-3 text-center">
+                            <i class="fas fa-cubes me-1"></i>Stock
+                        </th>
+                        <th class="py-3 text-center">
+                            <i class="fas fa-tags me-1"></i>Category
+                        </th>
+                        <th class="py-3 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="product-row" data-category="{{ product.category or '' }}" 
+                        data-stock="{{ 'low' if product.stock_quantity <= product.min_stock_level else 'good' }}">
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle p-2 me-3">
+                                    <i class="fas fa-box-open text-muted"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">{{ product.name }}</h6>
+                                    {% if product.description %}
+                                    <small class="text-muted">{{ product.description }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center py-3">
+                            {% if product.barcode %}
+                                <code class="bg-light px-2 py-1 rounded">{{ product.barcode }}</code>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center py-3">
+                            <div>
+                                <span class="fw-bold text-success fs-6">
+                                    ${{ "%.2f"|format(product.price) }}
+                                </span>
+                            </div>
+                            <small class="text-muted">
+                                Cost: ${{ "%.2f"|format(product.cost_price) }}
+                            </small>
+                        </td>
+                        <td class="text-center py-3">
+                            <div class="position-relative">
+                                {% if product.stock_quantity <= product.min_stock_level %}
+                                <span class="badge bg-danger fs-6 mb-1">
+                                    {{ product.stock_quantity }}
+                                </span>
+                                <div>
+                                    <small class="text-danger">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        Low Stock
+                                    </small>
+                                </div>
+                                {% else %}
+                                <span class="badge bg-success fs-6 mb-1">
+                                    {{ product.stock_quantity }}
+                                </span>
+                                <div>
+                                    <small class="text-muted">
+                                        Min: {{ product.min_stock_level }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-center py-3">
+                            {% if product.category %}
+                                <span class="badge bg-info">{{ product.category }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center py-3">
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-1"></i>Active
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if not products %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No Products Found</h5>
+            <p class="text-muted mb-3">Get started by adding your first product</p>
+            {% if session.role == 'admin' %}
+            <a href="{{ url_for('add_product') }}" class="btn btn-pos">
+                <i class="fas fa-plus me-1"></i>Add Product
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Product Summary Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <i class="fas fa-boxes fa-2x mb-2"></i>
+                <h4>{{ products|length }}</h4>
+                <p class="mb-0">Total Products</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-warning text-white">
+            <div class="card-body">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                <h4>{{ products|selectattr('stock_quantity', 'le', products|map(attribute='min_stock_level')|first or 10)|list|length }}</h4>
+                <p class="mb-0">Low Stock Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                <h4>${{ "%.0f"|format(products|map(attribute='price')|sum) }}</h4>
+                <p class="mb-0">Total Value</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-info text-white">
+            <div class="card-body">
+                <i class="fas fa-tags fa-2x mb-2"></i>
+                <h4>{{ products|map(attribute='category')|unique|list|length }}</h4>
+                <p class="mb-0">Categories</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Search functionality
+document.getElementById('searchProducts').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    filterProducts();
+});
+
+// Category filter
+document.getElementById('categoryFilter').addEventListener('change', function(e) {
+    filterProducts();
+});
+
+// Stock filter
+document.getElementById('stockFilter').addEventListener('change', function(e) {
+    filterProducts();
+});
+
+function filterProducts() {
+    const searchTerm = document.getElementById('searchProducts').value.toLowerCase();
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const stockFilter = document.getElementById('stockFilter').value;
+    
+    const rows = document.querySelectorAll('.product-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const productName = row.querySelector('h6').textContent.toLowerCase();
+        const barcode = row.querySelector('code')?.textContent.toLowerCase() || '';
+        const category = row.dataset.category;
+        const stockLevel = row.dataset.stock;
+        
+        let visible = true;
+        
+        // Text search
+        if (searchTerm && !productName.includes(searchTerm) && !barcode.includes(searchTerm)) {
+            visible = false;
+        }
+        
+        // Category filter
+        if (categoryFilter && category !== categoryFilter) {
+            visible = false;
+        }
+        
+        // Stock filter
+        if (stockFilter && stockLevel !== stockFilter) {
+            visible = false;
+        }
+        
+        row.style.display = visible ? '' : 'none';
+        if (visible) visibleCount++;
+    });
+    
+    // Show/hide no results message
+    const tbody = document.querySelector('#productsTable tbody');
+    const existingNoResults = tbody.querySelector('.no-results');
+    
+    if (visibleCount === 0) {
+        if (!existingNoResults) {
+            const noResults = document.createElement('tr');
+            noResults.className = 'no-results';
+            noResults.innerHTML = `
+                <td colspan="6" class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No products found</h5>
+                    <p class="text-muted">Try adjusting your search or filters</p>
+                </td>
+            `;
+            tbody.appendChild(noResults);
+        }
+    } else {
+        if (existingNoResults) {
+            existingNoResults.remove();
+        }
+    }
+}
+
+// Highlight search terms
+function highlightSearchTerm(text, term) {
+    if (!term) return text;
+    const regex = new RegExp(`(${term})`, 'gi');
+    return text.replace(regex, '<mark>$1</mark>');
+}
+
+// Auto-focus search on page load
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('searchProducts').focus();
+});
+</script>
+{% endblock %}
